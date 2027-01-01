@@ -3,7 +3,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { PaperPlaneRight, FileText, Sparkle } from 'phosphor-react';
-import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai";
+import {
+    GoogleGenerativeAI,
+    HarmCategory,
+    HarmBlockThreshold,
+    type ChatSession,
+    type Content,
+    type Part,
+} from "@google/generative-ai";
 import * as mammoth from "mammoth";
 
 const GEN_AI_KEY = (import.meta.env.VITE_GOOGLE_API_KEY || "").trim();
@@ -58,9 +65,9 @@ export const Hero = () => {
     const [messages, setMessages] = React.useState<Message[]>([]);
     const [inputValue, setInputValue] = React.useState('');
     const [isDragging, setIsDragging] = React.useState(false);
-    const [chatSession, setChatSession] = React.useState<any>(null);
+    const [chatSession, setChatSession] = React.useState<ChatSession | null>(null);
     const [activeModelIndex, setActiveModelIndex] = React.useState(0);
-    const [chatHistoryBase, setChatHistoryBase] = React.useState<any[]>([]);
+    const [chatHistoryBase, setChatHistoryBase] = React.useState<Content[]>([]);
     const [isTyping, setIsTyping] = React.useState(false);
 
     const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -96,7 +103,7 @@ export const Hero = () => {
         }, 50);
 
         try {
-            let initialPromptPart: any;
+            let initialPromptPart: Part;
 
             if (file.name.endsWith('.docx')) {
                 const arrayBuffer = await file.arrayBuffer();
@@ -197,7 +204,7 @@ export const Hero = () => {
         let currentSession = chatSession;
         let modelIndex = activeModelIndex;
         let success = false;
-        let lastError: any = null;
+        let lastError: unknown = null;
 
         // Retry loop across models
         while (!success && modelIndex < MODELS.length) {
